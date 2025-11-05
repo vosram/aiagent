@@ -1,22 +1,16 @@
-from functions.get_file_content import get_file_content
+from functions.write_file_content import write_file
 
 def test():
-
-    result = get_file_content("calculator", "main.py")
-    print("\nResult for 'main.py' file:")
-    print(result)
-    print("")
-
-    result = get_file_content("calculator", "pkg/calculator.py")
-    print("\nResult for 'pkg/calculator.py' file:")
+    result = write_file("calculator", "lorem.txt", "wait, this isn't lorem ipsum")
+    print("\nResult for 'lorem.txt' file:")
     print(result)
 
-    result = get_file_content("calculator", "/bin/cat")
-    print("\nResult for '/bin/cat' file:")
+    result = write_file("calculator", "pkg/morelorem.txt", "lorem ipsum dolor sit amet")
+    print("\nResult for 'pkg/morelorem.txt' file:")
     print(result)
 
-    result = get_file_content("calculator", "pkg/does_not_exist.py")
-    print("\nResult for non-existing file 'pkg/does_not_exist.py':")
+    result = write_file("calculator", "/tmp/temp.txt", "this should not be allowed")
+    print("\nResult for '/tmp/temp.txt' file:")
     print(result)
 
 if __name__ == "__main__":
