@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from call_functions import available_functions, call_function
+from config import MAX_ITERATIONS
 
 from prompts import system_prompt
 
@@ -35,7 +36,22 @@ def main():
         types.Content(role="user", parts=[types.Part(text=user_prompt)]),
     ]
 
-    generate_content(client, messages, verbose)
+    iters = 0
+    while True:
+        iters += 1
+        if iters > MAX_ITERATIONS:
+            print(f"Maximum iterations ({MAX_ITERATIONS}) reached.")
+            sys.exit(1)
+        try:
+            final_response = generate_content(client, messages, verbose)
+            if final_response:
+                print("Final Response:")
+                print(final_response)
+                break
+        except Exception as e:
+            print(f"Error: {e}")
+            sys.exit(1)
+
     
 def generate_content(client, messages, verbose):
     response = client.models.generate_content(
@@ -48,9 +64,14 @@ def generate_content(client, messages, verbose):
     if verbose:
         print("Prompt tokens:", response.usage_metadata.prompt_token_count)
         print("Response tokens:", response.usage_metadata.candidates_token_count)
+
+    if response.candidates:
+        for candidate in response.candidates:
+            messages.append(candidate.content)
+
     if not response.function_calls:
-        print("Response:")
-        print(response.text)
+        return response.text
+
 
     function_responses = []
     for function_call_part in response.function_calls:
@@ -67,6 +88,7 @@ def generate_content(client, messages, verbose):
     if not function_responses:
         raise Exception("Error: no function responses generated, exiting.")
 
+    messages.append(types.Content(role="user", parts=function_responses))
 
 if __name__ == "__main__":
     main()
